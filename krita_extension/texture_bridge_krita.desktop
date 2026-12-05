@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=texture_bridge_krita
+X-Python-2-Compatible=false
+Name=Texture Bridge
+Comment=Export saved texture snapshots for Blender
