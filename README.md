@@ -1,45 +1,67 @@
-# Texture Bridge 0.2.0
+# Texture Bridge
 
-Blender 5.1.x 的外部贴图编辑桥接插件，支持 Photoshop PSD 与 Krita KRA。内部插件目录保留为 ps_texture_bridge，0.1.x Photoshop 关联可继续使用。
+在 Photoshop 或 Krita 里画贴图，保存后回到 Blender 看效果。插件把 UV 线框放在独立参考层，回传时去掉参考线，保留分层文档和材质对原图像数据块的引用。
 
-当前为阶段性维护状态。后续根据实际使用反馈修复问题或更新功能。
+**[下载 v0.2.0](https://github.com/sygyzy-wdnmd/Texture-Bridge/releases/tag/v0.2.0)** · [安装与首次同步](#首次同步) · [实机测试记录](PROGRESS.md) · [版本变化](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
-## 已验证环境
+![贴图往返流程示意。Blender 导出 UV，绘画端保存分层工程，插件校验并重载贴图。](docs/workflow.svg)
 
-Windows 环境，Blender 5.1.2、Photoshop 25.0、Krita 5.3.5。Photoshop 通过已注册的 Windows COM 联动；Krita 端需要支持 PyQt5 的 Python 插件环境。其他软件版本、非 Windows 系统和独立便携版尚未完整验收。
+## 一次眼睛贴图修改
 
-## 安装
+给角色瞳孔补一处高光，通常要隐藏 UV 参考线、导出透明 PNG、切回 Blender 再刷新。Texture Bridge 把这几步连在一起。用 Codex 辅助开发，插件运行时无需模型服务。
 
-1. 从私有仓库的 Releases 下载 Blender ZIP。打开 Blender 的「编辑 → 偏好设置 → 扩展」，在右上角菜单选择「从磁盘安装」，选中 Blender ZIP，然后启用 Texture Bridge。
-2. 使用 Krita 时解压配套 Krita ZIP，把其中的 .desktop 文件和扩展模块目录一同复制到 Krita 资源目录的 pykrita 文件夹。可从 Krita 的「设置 → 管理资源 → 打开资源文件夹」定位该目录。
-3. 在 Krita 的「设置 → 配置 Krita → Python 插件管理器」勾选 Texture Bridge，再重新启动 Krita。在 Blender 面板选择 Krita 后可查看连接状态。
-4. 可使用 Release 中的 SHA256SUMS.txt 校验两个下载包。PowerShell 中使用 Get-FileHash，并将 SHA-256 与清单对应文件名的值比对。
+1. **保留分层文件。** 同一张贴图可以分别关联 PSD 和 KRA，自动同步只跟踪当前生效的编辑端。
+2. **避免把 UV 烧进贴图。** Photoshop 从已保存的 PSD 副本导出。Krita 在 UV 隐藏时直接读取 KRA 合成图，UV 可见时在临时副本中隐藏参考层再渲染。
+3. **先检查，再刷新。** 监听器等待文件变化稳定至少 0.8 秒。尺寸或透明通道异常时取消同步，Blender 里还有未保存的笔触时暂停更新。
 
-## 开始使用
+> v0.2.0 将 Blender 图像指向联动目录中的导出 PNG。材质引用沿用原图像数据块，文件路径可能改变。请保留联动目录，先在工程副本上试用。
 
-1. Blender 图像编辑器选择已保存、未打包的贴图，打开 N 面板的「PS 联动」分类。
-2. 选择 Photoshop 或 Krita，点击对应的编辑按钮。Krita 可自动查找安装版，也可手动填写便携版目录或 krita.exe。
-3. 在外部编辑器保存 PSD 或 KRA，再点「同步贴图」。需要随保存自动回传时，主动开启「自动同步」。
-4. 每张贴图可分别保留 PSD 和 KRA。面板显示当前生效的编辑端、最近同步和错误；只有该编辑端参与自动监听。
+## 首次同步
 
-## Krita 扩展
+实测环境为 Windows、Blender 5.1.2、Photoshop 25.0 和 Krita 5.3.5。任选一个绘画端即可。Photoshop 需要 Windows COM 注册，Krita 需要支持 PyQt5 的 Python 插件环境。
 
-Krita 需要启用随插件提供的 Texture Bridge 扩展。安装后如果提示未连接，请在 Krita 的「设置 → 配置 Krita → Python 插件管理器」勾选 Texture Bridge 并重启 Krita。Blender 面板会显示是否连接。便携版若使用自定义资源目录，也需将 krita_extension 中的 .desktop 文件和模块目录复制到该资源目录的 pykrita 文件夹。
+1. 在 [Releases](https://github.com/sygyzy-wdnmd/Texture-Bridge/releases/tag/v0.2.0) 下载 Blender ZIP。在 Blender「编辑 → 偏好设置 → 扩展」右上角选择「从磁盘安装」，选中 ZIP 并启用 Texture Bridge。
+2. **使用 Krita 时**，另下载 Krita ZIP。解压后把 .desktop 文件和同名模块目录放进 Krita 资源目录的 `pykrita` 文件夹。可从「设置 → 管理资源 → 打开资源文件夹」定位。在「设置 → 配置 Krita → Python 插件管理器」启用 Texture Bridge，重启 Krita。
+3. 保存测试工程，选中有 UV 的网格。在图像编辑器打开一张已保存、未打包的单张外部 PNG。按 N 打开「PS 联动」，选择编辑端，点「在 Photoshop 中编辑」或「在 Krita 中编辑」。
+4. 在绘画层补一笔并保存 PSD 或 KRA。回到 Blender 点击「同步贴图」，检查笔触、透明区域和材质。确认无误后可开启「自动同步」，默认关闭。
+5. 查看面板中的生效编辑端、最近成功时间和错误提示。请保留插件创建的顶层 UV 图层名称。更新 Krita 参考线时，用新导出的 UV PNG 替换该层内容并保留层名。
 
-保留插件创建的顶层 UV 参考层名称。保存时 UV 隐藏，可直接提取合成图；UV 可见，由当前 Krita 扩展在临时副本中导出。手动同步读取已保存的版本。更新 UV 时，可把生成的 PNG 导入并替换该层内容，保留原层名。
+<details>
+<summary>同步没有生效时，先检查这三项</summary>
 
-重渲染会避开正在输入的时机，Krita 应用线程仍需处理临时文档。较大或有复杂图层的贴图可能有短暂停顿。希望减少等待时，可先隐藏 UV 再保存。
+- 面板显示 Krita 未连接时，检查扩展是否已启用并重启。便携版可手动指定程序和对应的资源目录，独立便携配置尚未完整验证。
+- 两个编辑端都有关联时，确认保存的是当前生效的文件。手动同步读取磁盘上已保存的版本。
+- 如果 Blender 还有未保存的绘制，请先另存保留笔触再决定采用哪一版。画布尺寸或透明通道不一致时，应先核对源文件。
 
-## 文件保护
+</details>
 
-同步校验 PNG、尺寸、Alpha 和图像状态。已有工程与旧导出文件保留，材质节点继续使用原 Blender 图像数据块。Blender 贴图有未保存绘画时暂停同步。当前支持已保存、未打包的单张外部贴图。
+## 两种 Krita 导出方式的耗时
 
-## 双端架构
+| 贴图尺寸 | UV 隐藏，读取合成图 | UV 可见，副本重渲染 |
+| --- | ---: | ---: |
+| 1K | 0.31 秒 | 1.21 秒 |
+| 2K | 0.36 秒 | 1.92 秒 |
+| 4K | 0.55 秒 | 2.34 秒 |
 
-- Blender 保存图像与编辑文档的关联、导出 UV、追踪文件保存，并在主线程验证和重载同一个图像数据块。
-- Photoshop 通过 COM 与 ExtendScript 从已保存的 PSD 副本导出。Krita 使用本地临时任务目录。UV 可见的 KRA 由当前 Krita 扩展从副本导出，UV 隐藏时可直接读取已保存的合成图。
-- 发布包只含两端源码，依赖说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+每格为一次隔离测试，包含 Blender 解码和重载，不含监听等待。复杂分层工程可能短暂停顿。两列比较的是不同导出路径，不能据此推算手工流程的提效比例。[查看测试条件和限制](PROGRESS.md)
 
-## 开发和维护
+## 开发与验证
 
-使用 Blender 后台运行 `tests/blender_smoke.py`，使用 Python 运行 `tests/test_krita_archive.py`。两者只生成临时样本。使用 `tools/build_release.py` 打包到忽略的 `dist/` 目录。稳定版本采用 `vMAJOR.MINOR.PATCH` 标签，同步维护 [CHANGELOG.md](CHANGELOG.md) 与 [PROGRESS.md](PROGRESS.md)。
+| 想了解的行为 | 代码入口 |
+| --- | --- |
+| 面板、关联和同步任务 | [panels.py](panels.py) · [operators.py](operators.py) |
+| 连续保存与未保存保护 | [save_watcher.py](save_watcher.py) · [sync_manager.py](sync_manager.py) |
+| UV 绘制与双端导出 | [uv_export.py](uv_export.py) · [Photoshop](photoshop_bridge.py) · [Krita](krita_bridge.py) · [Krita 扩展](krita_extension/) |
+
+在仓库根目录运行以下命令。第二条需要 Blender 在 PATH 中，也可替换成实际可执行文件路径。
+
+```powershell
+python -B tests/test_krita_archive.py
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tests/blender_smoke.py
+```
+
+第一条用临时 KRA 样本验证合成图读取和重复参考层拦截。第二条验证注册、默认设置和合成图像的 Alpha。完整的 Photoshop / Krita 保存联动还需在对应软件中操作。UDIM、打包图像和多对象复杂材质不在已验证范围内。
+
+[打包脚本](tools/build_release.py) 将两个源码 ZIP 与 SHA256SUMS.txt 写入空的 dist 目录。下载后可用 `Get-FileHash -Algorithm SHA256 *.zip` 对照清单。历史插件目录名为 `ps_texture_bridge`，兼容 0.1.x Photoshop 关联。
+
+本项目源码及 v0.2.0 两个插件安装包采用 [GNU GPL v3.0 only](LICENSE)。[运行依赖与许可说明](THIRD_PARTY_NOTICES.md)
