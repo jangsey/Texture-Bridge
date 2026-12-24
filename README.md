@@ -2,7 +2,7 @@
 
 在 Photoshop 或 Krita 里画贴图，保存后回到 Blender 看效果。插件把 UV 线框放在独立参考层，回传时去掉参考线，保留分层文档和材质对原图像数据块的引用。
 
-**[下载 v0.2.0](https://github.com/sygyzy-wdnmd/Texture-Bridge/releases/tag/v0.2.0)** · [安装与首次同步](#首次同步) · [实机测试记录](PROGRESS.md) · [版本变化](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+**[下载 v0.2.0](https://github.com/jangsey/Texture-Bridge/releases/tag/v0.2.0)** · [安装与首次同步](#首次同步) · [实机测试记录](PROGRESS.md) · [版本变化](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
 ![贴图往返流程示意。Blender 导出 UV，绘画端保存分层工程，插件校验并重载贴图。](docs/workflow.svg)
 
@@ -20,7 +20,7 @@
 
 实测环境为 Windows、Blender 5.1.2、Photoshop 25.0 和 Krita 5.3.5。任选一个绘画端即可。Photoshop 需要 Windows COM 注册，Krita 需要支持 PyQt5 的 Python 插件环境。
 
-1. 在 [Releases](https://github.com/sygyzy-wdnmd/Texture-Bridge/releases/tag/v0.2.0) 下载 Blender ZIP。在 Blender「编辑 → 偏好设置 → 扩展」右上角选择「从磁盘安装」，选中 ZIP 并启用 Texture Bridge。
+1. 在 [Releases](https://github.com/jangsey/Texture-Bridge/releases/tag/v0.2.0) 下载 Blender ZIP。在 Blender「编辑 → 偏好设置 → 扩展」右上角选择「从磁盘安装」，选中 ZIP 并启用 Texture Bridge。
 2. **使用 Krita 时**，另下载 Krita ZIP。解压后把 .desktop 文件和同名模块目录放进 Krita 资源目录的 `pykrita` 文件夹。可从「设置 → 管理资源 → 打开资源文件夹」定位。在「设置 → 配置 Krita → Python 插件管理器」启用 Texture Bridge，重启 Krita。
 3. 保存测试工程，选中有 UV 的网格。在图像编辑器打开一张已保存、未打包的单张外部 PNG。按 N 打开「PS 联动」，选择编辑端，点「在 Photoshop 中编辑」或「在 Krita 中编辑」。
 4. 在绘画层补一笔并保存 PSD 或 KRA。回到 Blender 点击「同步贴图」，检查笔触、透明区域和材质。确认无误后可开启「自动同步」，默认关闭。
